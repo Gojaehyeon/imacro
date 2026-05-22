@@ -1,0 +1,62 @@
+name: iMacro
+options:
+  bundleIdPrefix: com.imacro
+  deploymentTarget:
+    iOS: "17.0"
+    macOS: "14.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_STRICT_CONCURRENCY: minimal
+
+targets:
+  # ─────────────────────────── iOS: the deck (buttons) ───────────────────────────
+  iMacroDeck:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: iOS
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.imacro.deck
+        TARGETED_DEVICE_FAMILY: "1,2"
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: iOS/Info.plist
+      properties:
+        CFBundleDisplayName: iMacro
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        # Required for local-network discovery on iOS 14+
+        NSLocalNetworkUsageDescription: "같은 Wi-Fi의 맥(iMacro Host)을 찾아 버튼 명령을 보내기 위해 사용합니다."
+        NSBonjourServices:
+          - _imacro._tcp
+
+  # ─────────────────────────── macOS: the host (executor) ───────────────────────
+  iMacroHost:
+    type: application
+    platform: macOS
+    deploymentTarget: "14.0"
+    sources:
+      - path: macOS
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.imacro.host
+    info:
+      path: macOS/Info.plist
+      properties:
+        CFBundleDisplayName: iMacro Host
+        # Menu-bar agent: no Dock icon, no main window.
+        LSUIElement: true
